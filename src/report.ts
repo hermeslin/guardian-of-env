@@ -1,4 +1,4 @@
-import { stripVTControlCharacters, styleText } from 'node:util';
+import { styleText } from 'node:util';
 import type { Problem } from './compare.js';
 
 const EMOJI_SEQUENCE = /^\p{RGI_Emoji}$/v;
@@ -14,45 +14,48 @@ const columns = (char: string): number =>
 
 const width = (text: string): number => {
   let total = 0;
-  for (const { segment } of graphemes.segment(stripVTControlCharacters(text))) {
+  for (const { segment } of graphemes.segment(text)) {
     if (EMOJI_SEQUENCE.test(segment)) total += 2;
     else for (const char of segment) total += columns(char);
   }
   return total;
 };
 
-const grid = (rows: string[][]): string => {
-  const sizes = rows[0].map((_, column) => Math.max(...rows.map((row) => width(row[column]))));
-  const rule = (left: string, joint: string, right: string, fill: string): string =>
-    left + sizes.map((size) => fill.repeat(size + 2)).join(joint) + right + '\n';
-  const line = (cells: string[]): string =>
-    `║ ${cells.map((cell, column) => cell + ' '.repeat(sizes[column] - width(cell))).join(' │ ')} ║\n`;
-  return (
-    rule('╔', '╤', '╗', '═') +
-    rows.map(line).join(rule('╟', '┼', '╢', '─')) +
-    rule('╚', '╧', '╝', '═')
-  );
-};
-
 const visible = (name: string): string =>
   name.replace(CONTROL, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, '0')}`);
 
-const green = (name: string): string => styleText('green', visible(name));
+const green = (text: string): string => styleText('green', text);
+
+const fileName = (name: string): string => green(visible(name));
+
+const grid = (header: string[], body: string[][]): string => {
+  const rows = [header, ...body];
+  const sizes = header.map((_, column) => Math.max(...rows.map((row) => width(row[column]))));
+  const rule = (left: string, joint: string, right: string, fill: string): string =>
+    left + sizes.map((size) => fill.repeat(size + 2)).join(joint) + right + '\n';
+  const line = (cells: string[], paint = (cell: string) => cell): string =>
+    `║ ${cells.map((cell, column) => paint(cell) + ' '.repeat(sizes[column] - width(cell))).join(' │ ')} ║\n`;
+  return (
+    rule('╔', '╤', '╗', '═') +
+    [line(header, green), ...body.map((row) => line(row))].join(rule('╟', '┼', '╢', '─')) +
+    rule('╚', '╧', '╝', '═')
+  );
+};
 
 const render = (problem: Problem): string => {
   switch (problem.kind) {
     case 'keys':
       return (
         'Not every file has the same keys:\n' +
-        grid([
-          problem.files.map(green),
-          ...problem.rows.map((row) => row.present.map((has) => (has ? row.key : ''))),
-        ])
+        grid(
+          problem.files.map(visible),
+          problem.rows.map((row) => row.present.map((has) => (has ? row.key : ''))),
+        )
       );
     case 'duplicates':
-      return `${green(problem.file)} has duplicate keys: ${problem.keys.join(', ')}\n`;
+      return `${fileName(problem.file)} has duplicate keys: ${problem.keys.join(', ')}\n`;
     case 'order':
-      return `${green(problem.file)} has the keys of ${green(problem.base)} in another order: expected ${problem.expected}, found ${problem.found}\n`;
+      return `${fileName(problem.file)} has the keys of ${fileName(problem.base)} in another order: expected ${problem.expected}, found ${problem.found}\n`;
   }
 };
 
