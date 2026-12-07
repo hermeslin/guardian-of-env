@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.2
+
+### Fixes
+
+- A file name that holds an accent written as two code points, a keycap, or an emoji sequence such as a family prints whole in the key table. 2.0.1 cut the end off, so `.env.café` came out as `.env.cafe`.
+- The key table lines up for Japanese and Korean names in decomposed form, which macOS can produce, and for emoji added after Unicode 12.
+- A control character in a file name prints as `\xNN`. A newline no longer splits a table row, a tab no longer crashes the report, and an escape sequence no longer reaches the terminal.
+
+### Changes
+
+- `table` is no longer a dependency, so installing pulls in 17 fewer packages. `dotenv` is the only dependency left.
+- The CLI needs a Node.js build with ICU. Every official build, Docker image and distribution package has it. A build configured with `--with-intl=none` fails at startup.
+
+### Internal
+
+- CI also runs on Node.js 26.
+- Dependabot security updates for npm merge on their own once CI passes, if they are patch or minor updates.
+- Renovate merges minor and patch updates on its own. A major update waits for review, and a major update of TypeScript or Node.js first waits for approval on the dependency dashboard.
+
 ## 2.0.1
 
 ### Fixes

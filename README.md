@@ -9,7 +9,7 @@
 
 ## Install
 
-`guardian-of-env` needs Node.js 22.13 or later.
+`guardian-of-env` needs Node.js 22.13 or later, built with ICU as every official build is.
 
 ```sh
 npm install --save-dev guardian-of-env
