@@ -147,6 +147,22 @@ describe('report', () => {
 `);
   });
 
+  it('shows control characters in file names as escapes, so a name cannot break a row or the terminal', () => {
+    expect(missingKeys(['.env\nprod', '.env'], ['A', [true, false]], ['B', [false, true]]))
+      .toBe(`Not every file has the same keys:
+╔══════════════╤══════╗
+║ .env\\x0aprod │ .env ║
+╟──────────────┼──────╢
+║ A            │      ║
+╟──────────────┼──────╢
+║              │ B    ║
+╚══════════════╧══════╝
+`);
+    expect(
+      report([{ kind: 'duplicates', file: '.env\u{1b}[2J\n\t\u{7f}\u{9b}', keys: ['A'] }]),
+    ).toBe('.env\\x1b[2J\\x0a\\x09\\x7f\\x9b has duplicate keys: A\n');
+  });
+
   it('names a file with duplicate keys', () => {
     expect(report([{ kind: 'duplicates', file: '.env', keys: ['A', 'B'] }])).toBe(
       '.env has duplicate keys: A, B\n',

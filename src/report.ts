@@ -5,7 +5,8 @@ const EMOJI_SEQUENCE = /^\p{RGI_Emoji}$/v;
 const EMOJI = /\p{Emoji_Presentation}/u;
 const EAST_ASIAN_WIDE =
   /[\u{1100}-\u{115f}\u{2329}\u{232a}\u{2e80}-\u{303e}\u{3040}-\u{3247}\u{3250}-\u{4dbf}\u{4e00}-\u{a4c6}\u{a960}-\u{a97c}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe10}-\u{fe19}\u{fe30}-\u{fe6b}\u{ff01}-\u{ff60}\u{ffe0}-\u{ffe6}\u{1b000}\u{1b001}\u{1f200}-\u{1f251}\u{20000}-\u{3fffd}]/u;
-const ZERO_WIDTH = /[\p{Cc}\p{Mn}\p{Me}[\p{Cf}--\u{ad}]\u{1160}-\u{11ff}\u{d7b0}-\u{d7ff}]/v;
+const ZERO_WIDTH = /[\p{Mn}\p{Me}[\p{Cf}--\u{ad}]\u{1160}-\u{11ff}\u{d7b0}-\u{d7ff}]/v;
+const CONTROL = /\p{Cc}/gu;
 const graphemes = new Intl.Segmenter();
 
 const columns = (char: string): number =>
@@ -33,7 +34,10 @@ const grid = (rows: string[][]): string => {
   );
 };
 
-const green = (name: string): string => styleText('green', name);
+const visible = (name: string): string =>
+  name.replace(CONTROL, (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, '0')}`);
+
+const green = (name: string): string => styleText('green', visible(name));
 
 const render = (problem: Problem): string => {
   switch (problem.kind) {
