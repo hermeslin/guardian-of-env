@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { describe, expect, it } from 'vitest';
 
 const BIN = path.resolve('dist/main.js');
@@ -49,5 +50,12 @@ describe('the guardian-of-env bin', () => {
       FORCE_COLOR: '1',
     });
     expect(result.stdout).toContain('\u001b[32mtest/.env.base\u001b[39m');
+  });
+
+  it('pads the colored table exactly like the plain one', () => {
+    const files = ['test/.env.base', 'test/.env.not.the.same'];
+    const plain = exec(files, withoutForceColor());
+    const colored = exec(files, { ...process.env, FORCE_COLOR: '1' });
+    expect(stripVTControlCharacters(colored.stdout)).toBe(plain.stdout);
   });
 });
